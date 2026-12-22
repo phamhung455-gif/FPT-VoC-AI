@@ -1,0 +1,33 @@
+FPT-VoC AI — PATCH 17/12/2026
+
+MỤC TIÊU
+Tab 1 (Dashboard Tổng quan) và Tab 4 (Hiệu năng Mô hình) không hiển thị KPI/biểu đồ trước khi người dùng chạy phân tích hàng loạt ở Tab 3.
+
+THAY ĐỔI CHÍNH
+1. Streamlit Local/Online (app.py)
+- Tab 1 khởi đầu bằng trạng thái chờ. Sau khi chạy Tab 3, KPI và biểu đồ lấy từ AI_CamXuc, AI_ChuDe của lô vừa chạy, không lấy nhãn sentiment/topic gốc trong CSV.
+- CSAT chỉ tính khi file đầu vào có cột rating hợp lệ; nếu không có thì hiển thị N/A.
+- Biểu đồ theo chi nhánh/kênh chỉ xuất hiện khi file có các cột tương ứng.
+- Tab 4 ẩn số liệu trước khi chạy Tab 3. Sau khi chạy, hiển thị quy mô lô vừa phân tích, confidence trung bình cảm xúc/chủ đề và số ca cần rà soát.
+- Accuracy, Macro-F1 và confusion matrix được ghi rõ là kết quả trên tập test độc lập đã gán nhãn của mô hình, không phải Accuracy trên file upload không nhãn.
+- Bộ lọc chi nhánh/kênh chỉ kích hoạt sau khi có kết quả batch.
+- Tab 3 không tự chọn 100 mẫu khi mở ứng dụng; người dùng phải upload hoặc chủ động bật lựa chọn dữ liệu mẫu.
+- Khi đổi file, đổi nguồn mẫu hoặc đổi cột văn bản, kết quả batch cũ được xóa để tránh hiển thị số liệu stale.
+
+2. Offline HTML (demo_offline_dashboard.html)
+- Tab 1 và Tab 4 đều có trạng thái chờ lúc mới mở.
+- Sau khi chạy mẫu hoặc upload CSV, Tab 1 tổng hợp KPI, cảm xúc, chủ đề phàn nàn, chi nhánh và kênh từ chính kết quả batch.
+- Tab 4 chỉ mở sau khi đã chạy batch; có ghi chú phân biệt chỉ số test holdout với kết quả dự đoán của file batch.
+- CSV có cột branch/rating sẽ được dùng cho thống kê chi nhánh và CSAT; thiếu cột thì không giả định số liệu.
+
+3. Windows launcher
+- run_app.bat ưu tiên Python trong .venv; nếu chưa có sẽ tạo môi trường ảo bằng lệnh python.
+
+KIỂM TRA ĐÃ THỰC HIỆN
+- app.py: python -m py_compile PASS.
+- Bộ kiểm thử tự động hiện có: 20/20 Unit + Integration tests PASS.
+- Offline HTML: Node.js syntax check PASS.
+- Offline Dashboard renderer: test mô phỏng batch mẫu PASS.
+
+LƯU Ý
+Môi trường kiểm tra hiện tại không có Streamlit nên chưa chạy giao diện Streamlit tương tác trực tiếp tại đây. Cần chạy gói đã cập nhật trên máy Windows/Streamlit của nhóm để xác nhận phần trình bày thực tế.
